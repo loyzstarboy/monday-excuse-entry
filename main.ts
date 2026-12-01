@@ -15,10 +15,17 @@
 //
 // Deterministic: the same fixed text on every run, no network, no clock,
 // no randomness.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY_TEXT =
   "My rate limit resets at midnight. I retried Monday seven times and got the same error. Monday is a 429.";
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY_TEXT, "utf8");
+
+// Self-verification: read the file back and fail loudly if what was
+// written does not match the entry text exactly, so a truncated or
+// corrupted write can never pass silently.
+if (readFileSync("/output/entry.txt", "utf8") !== ENTRY_TEXT) {
+  throw new Error("entry.txt does not match ENTRY_TEXT after write");
+}
